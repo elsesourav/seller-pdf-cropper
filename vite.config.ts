@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 const buildDate = new Date();
 const buildTimeIso = buildDate.toISOString();
-const appVersion = `v${buildTimeIso.slice(0, 10).replace(/-/g, ".")}-${buildTimeIso.slice(11, 16).replace(":", "")}`;
+const appVersion = `v${buildTimeIso.slice(0, 10).replace(/-/g, ".")}.${buildTimeIso.slice(11, 16).replace(":", "")}`;
 
 export default defineConfig({
   plugins: [react()],
