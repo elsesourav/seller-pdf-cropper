@@ -7,8 +7,8 @@ import { ProgressBanner } from "../common/ProgressBanner";
 interface CompareOptionsCardProps {
   set1TotalPages: number;
   excludeTotalPages: number;
-  deduplicateSet1: boolean;
-  onDeduplicateSet1Change: (value: boolean) => void;
+  skipDuplicates: boolean;
+  onSkipDuplicatesChange: (value: boolean) => void;
   progress: ProcessingProgress;
   onRunCompare: () => void;
 }
@@ -16,8 +16,8 @@ interface CompareOptionsCardProps {
 export function CompareOptionsCard({
   set1TotalPages,
   excludeTotalPages,
-  deduplicateSet1,
-  onDeduplicateSet1Change,
+  skipDuplicates,
+  onSkipDuplicatesChange,
   progress,
   onRunCompare,
 }: CompareOptionsCardProps) {
@@ -27,23 +27,23 @@ export function CompareOptionsCard({
         <div
           role="button"
           tabIndex={0}
-          onClick={() => onDeduplicateSet1Change(!deduplicateSet1)}
+          onClick={() => onSkipDuplicatesChange(!skipDuplicates)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              onDeduplicateSet1Change(!deduplicateSet1);
+              onSkipDuplicatesChange(!skipDuplicates);
             }
           }}
           className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border/70 bg-surface-subtle/50 px-3.5 py-2.5 select-none sm:min-w-[180px]"
         >
-          <span className="text-xs font-bold text-foreground">Dedupe Set 1</span>
+          <span className="text-xs font-bold text-foreground">Skip Duplicates</span>
           <div onClick={(e) => e.stopPropagation()}>
             <SquishSwitch
-              checked={deduplicateSet1}
-              onChange={onDeduplicateSet1Change}
+              checked={skipDuplicates}
+              onChange={onSkipDuplicatesChange}
               size="sm"
               variant="success"
-              ariaLabel="Deduplicate Set 1"
+              ariaLabel="Skip duplicates in both sets"
             />
           </div>
         </div>

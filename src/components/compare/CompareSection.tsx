@@ -92,8 +92,8 @@ export function CompareSection({
       <CompareOptionsCard
         set1TotalPages={set1TotalPages}
         excludeTotalPages={set2TotalPages}
-        deduplicateSet1={workflow.deduplicateSet1}
-        onDeduplicateSet1Change={workflow.setDeduplicateSet1}
+        skipDuplicates={workflow.skipDuplicates}
+        onSkipDuplicatesChange={workflow.setSkipDuplicates}
         progress={workflow.progress}
         onRunCompare={() => void workflow.runCompare()}
       />

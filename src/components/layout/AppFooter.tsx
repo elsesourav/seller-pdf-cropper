@@ -6,10 +6,18 @@ export function AppFooter() {
   return (
     <footer className="border-t border-border/60 bg-card/50 backdrop-blur-sm">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 text-xs text-muted-foreground sm:px-6">
-        <span className="inline-flex items-center gap-1.5">
-          <Copyright className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>elsesourav {year}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1.5">
+            <Copyright className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>elsesourav {year}</span>
+          </span>
+          <span
+            className="font-mono text-[11px] text-muted-foreground/80"
+            title={`Built ${__BUILD_TIME__}`}
+          >
+            {__APP_VERSION__}
+          </span>
+        </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a

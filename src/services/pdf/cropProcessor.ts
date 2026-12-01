@@ -213,7 +213,7 @@ export async function processUploadedPdfs(params: {
   let fingerprintsByKey = new Map<string, PageFingerprint>();
 
   if (!explicitPages && config.skipDuplicatePages) {
-    onProgress?.(4, "Scanning Order IDs...");
+    onProgress?.(4, "Scanning AWB & Order IDs...");
     const fps = await extractAllFingerprints(files, (done, total, label) => {
       const pct = total > 0 ? 4 + Math.round((done / total) * 40) : 44;
       onProgress?.(pct, label);

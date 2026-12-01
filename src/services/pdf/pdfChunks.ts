@@ -24,8 +24,8 @@ export function triggerBlobDownload(blob: Blob, fileName: string): void {
 }
 
 /**
- * Merges uploaded PDFs sequentially while always skipping duplicate Order IDs
- * (both within each file and across files) so only unique-Order-ID pages are output.
+ * Merges uploaded PDFs sequentially while always skipping duplicates (by AWB No.
+ * when present, falling back to Order ID) so only unique shipments are output.
  */
 export async function mergeUploadedPdfs(files: UploadedPdfFile[]): Promise<{
   blob: Blob;

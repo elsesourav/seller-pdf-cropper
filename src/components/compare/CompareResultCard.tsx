@@ -50,6 +50,8 @@ export function CompareResultCard({
 }: CompareResultCardProps) {
   const allSelected =
     result.uniquePages.length > 0 && selectedCount === result.uniquePages.length;
+  const totalDupesSkipped =
+    result.internalDuplicatesRemoved + result.set2DuplicatesRemoved;
 
   const virtual = useVirtualList({
     totalCount: filteredPages.length,
@@ -75,6 +77,11 @@ export function CompareResultCard({
           <span className="font-mono text-xs text-muted-foreground">
             Excluded: {formatCount(result.excludedCount)}p
           </span>
+          {totalDupesSkipped > 0 && (
+            <span className="font-mono text-xs text-muted-foreground">
+              Dupes skipped: {formatCount(totalDupesSkipped)}p
+            </span>
+          )}
         </div>
 
         {result.uniquePages.length > 0 && (
@@ -102,7 +109,7 @@ export function CompareResultCard({
 
       {result.uniquePages.length === 0 ? (
         <Alert variant="info" title="No unique orders">
-          All Order IDs in Set 1 matched Set 2.
+          All AWB & Order IDs in Set 1 matched Set 2.
         </Alert>
       ) : (
         <>
@@ -111,7 +118,7 @@ export function CompareResultCard({
               <Input
                 variant="standard"
                 sizeVariant="sm"
-                placeholder="Search Order ID..."
+                placeholder="Search AWB or Order ID..."
                 value={searchQuery}
                 onChange={(e) => onSearchQueryChange(e.target.value)}
                 leftIcon={<Search className="h-3.5 w-3.5 text-muted-foreground" />}
@@ -179,7 +186,14 @@ export function CompareResultCard({
                           </div>
 
                           <span className="min-w-0 flex-1 truncate font-mono text-xs font-bold text-foreground">
-                            {page.orderId || `Page ${page.displayPageNumber}`}
+                            {page.awbNo ||
+                              page.orderId ||
+                              `Page ${page.displayPageNumber}`}
+                            {page.awbNo && page.orderId ? (
+                              <span className="ml-2 font-normal text-muted-foreground">
+                                {page.orderId}
+                              </span>
+                            ) : null}
                           </span>
 
                           <span className="shrink-0 truncate font-mono text-[11px] text-muted-foreground">

@@ -24,6 +24,7 @@ export interface CompareProcessResult {
   setSummaries: CompareSetSummary[];
   excludedCount: number;
   internalDuplicatesRemoved: number;
+  set2DuplicatesRemoved: number;
   uniquePages: ComparePageResult[];
   blob: Blob | null;
   fileName: string;

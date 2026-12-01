@@ -29,20 +29,81 @@ export function extractOrderId(text: string): string | null {
 }
 
 /**
- * O(1) Order-ID index supporting 10,000+ pages with minimal memory overhead.
+ * Extracts a courier AWB / tracking number from shipping label text
+ * (e.g., Flipkart `AWB No. FMPP4498876570`, `FMPC...`, Shadowfax `SF...F`,
+ * or numeric courier AWBs), returning null when absent (such as bill-only pages).
+ */
+export function extractAwbNo(text: string): string | null {
+  const labeledMatch = text.match(
+    /\bA\s*WB\s*(?:No\.?|Number|#)?\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{7,23})\b/i,
+  );
+  if (labeledMatch?.[1] && /\d{6,}/.test(labeledMatch[1])) {
+    return labeledMatch[1].toUpperCase();
+  }
+
+  const spacedLabeledMatch = text.match(
+    /\bA\s*WB\s*(?:No\.?|Number|#)?\s*[:#-]?\s*([A-Z]{2,5})\s+(\d{7,18}[A-Z]?)\b/i,
+  );
+  if (spacedLabeledMatch) {
+    return `${spacedLabeledMatch[1]}${spacedLabeledMatch[2]}`.toUpperCase();
+  }
+
+  const compact = text.replace(/\s+/g, "");
+  const compactLabeled = compact.match(
+    /AWB(?:No\.?|Number|#)?[:#-]?(FMP[A-Z]\d{8,}|SF\d{8,}[A-Z]?|\d{10,18})/i,
+  );
+  if (compactLabeled?.[1]) {
+    return compactLabeled[1].toUpperCase();
+  }
+
+  // Fallback for Flipkart/Ekart or Shadowfax tracking IDs when "AWB No." text is clipped
+  const fmpMatch = text.match(/\bFMP[A-Z]\d{8,}\b/i);
+  if (fmpMatch) return fmpMatch[0].toUpperCase();
+
+  const compactFmp = compact.match(/FMP[A-Z]\d{8,}/i);
+  if (compactFmp) return compactFmp[0].toUpperCase();
+
+  const sfMatch = text.match(/\bSF\d{9,14}[A-Z]\b/i);
+  if (sfMatch) return sfMatch[0].toUpperCase();
+
+  return null;
+}
+
+/**
+ * O(1) AWB & Order-ID index supporting 10,000+ pages with minimal memory overhead.
+ * Matches by AWB No. when both pages carry AWBs (preserving multi-parcel orders),
+ * and falls back to Order ID when either side has no AWB (e.g., cropped Bills/Invoices).
  */
 export class PageFingerprintMatcher {
-  private orderIds = new Set<string>();
+  private awbNos = new Set<string>();
+  private allOrderIds = new Set<string>();
+  private awbLessOrderIds = new Set<string>();
 
   add(fp: PageFingerprint): void {
+    if (fp.awbNo) {
+      this.awbNos.add(fp.awbNo);
+    } else if (fp.orderId) {
+      this.awbLessOrderIds.add(fp.orderId);
+    }
     if (fp.orderId) {
-      this.orderIds.add(fp.orderId);
+      this.allOrderIds.add(fp.orderId);
     }
   }
 
   hasMatch(fp: PageFingerprint): string | null {
-    if (!fp.orderId) return null;
-    return this.orderIds.has(fp.orderId) ? fp.orderId : null;
+    if (fp.awbNo) {
+      if (this.awbNos.has(fp.awbNo)) {
+        return fp.awbNo;
+      }
+      if (fp.orderId && this.awbLessOrderIds.has(fp.orderId)) {
+        return fp.orderId;
+      }
+      return null;
+    }
+    if (fp.orderId) {
+      return this.allOrderIds.has(fp.orderId) ? fp.orderId : null;
+    }
+    return null;
   }
 }
 

@@ -5,6 +5,7 @@ export interface PageFingerprint {
   pageIndex: number;
   displayPageNumber: number;
   orderId: string | null;
+  awbNo: string | null;
 }
 
 export interface ExtractionProgressCallback {

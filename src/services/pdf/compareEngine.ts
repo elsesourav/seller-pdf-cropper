@@ -76,10 +76,10 @@ export async function buildPdfFromSelectedPages(
 export async function comparePdfSets(params: {
   primarySet: CompareSetBucket;
   excludeSets: CompareSetBucket[];
-  deduplicateSet1: boolean;
+  skipDuplicates: boolean;
   onProgress?: (percent: number, stage: string) => void;
 }): Promise<CompareProcessResult> {
-  const { primarySet, excludeSets, deduplicateSet1, onProgress } = params;
+  const { primarySet, excludeSets, skipDuplicates, onProgress } = params;
 
   const set1TotalPages = primarySet.files.reduce((s, f) => s + f.pageCount, 0);
   const excludeFiles = excludeSets.flatMap((s) => s.files);
@@ -100,14 +100,21 @@ export async function comparePdfSets(params: {
     })),
   ];
 
-  // Stream exclude Set 2 Order IDs directly into O(1) Set matcher
+  // Stream exclude Set 2 AWB & Order IDs directly into O(1) Set matcher
   const excludeMatcher = new PageFingerprintMatcher();
+  let set2DuplicatesRemoved = 0;
   if (excludeFiles.length > 0) {
-    onProgress?.(4, "Indexing Set 2 Order IDs...");
+    onProgress?.(4, "Indexing Set 2 AWB & Order IDs...");
     await streamExtractFingerprints({
       files: excludeFiles,
       onFileFingerprints: (fps) => {
-        for (const fp of fps) excludeMatcher.add(fp);
+        for (const fp of fps) {
+          if (skipDuplicates && excludeMatcher.hasMatch(fp)) {
+            set2DuplicatesRemoved++;
+            continue;
+          }
+          excludeMatcher.add(fp);
+        }
       },
       onProgress: (done, total, label) => {
         const pct = total > 0 ? 4 + Math.round((done / total) * 40) : 44;
@@ -125,7 +132,7 @@ export async function comparePdfSets(params: {
     },
   );
 
-  onProgress?.(82, "Comparing Order IDs...");
+  onProgress?.(82, "Comparing AWB & Order IDs...");
   const set1SeenMatcher = new PageFingerprintMatcher();
   const uniquePages: ComparePageResult[] = [];
   let excludedCount = 0;
@@ -138,7 +145,7 @@ export async function comparePdfSets(params: {
       continue;
     }
 
-    if (deduplicateSet1) {
+    if (skipDuplicates) {
       if (set1SeenMatcher.hasMatch(fp)) {
         internalDuplicatesRemoved++;
         continue;
@@ -172,6 +179,7 @@ export async function comparePdfSets(params: {
     setSummaries,
     excludedCount,
     internalDuplicatesRemoved,
+    set2DuplicatesRemoved,
     uniquePages,
     blob,
     fileName: `unique_pdf_${uniquePages.length}p_${timestamp}.pdf`,

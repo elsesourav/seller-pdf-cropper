@@ -24,7 +24,7 @@ export function useCompareWorkflow() {
   const { addToast } = useToast();
 
   const [sets, setSets] = useState<CompareSetBucket[]>(createInitialSets);
-  const [deduplicateSet1, setDeduplicateSet1] = useState(true);
+  const [skipDuplicates, setSkipDuplicates] = useState(true);
 
   const [progress, setProgress] = useState<ProcessingProgress>({
     active: false,
@@ -75,13 +75,13 @@ export function useCompareWorkflow() {
         return;
       }
 
-      setProgress({ active: true, percent: 2, stage: "Comparing Order IDs..." });
+      setProgress({ active: true, percent: 2, stage: "Comparing AWB & Order IDs..." });
 
       try {
         const res = await comparePdfSets({
           primarySet,
           excludeSets,
-          deduplicateSet1,
+          skipDuplicates,
           onProgress: (percent, stage) =>
             setProgress({ active: true, percent, stage }),
         });
@@ -94,7 +94,7 @@ export function useCompareWorkflow() {
           addToast({
             type: "info",
             title: "No Unique Orders",
-            description: "All Order IDs in Set 1 matched Set 2.",
+            description: "All AWB & Order IDs in Set 1 matched Set 2.",
           });
         } else {
           setViewerBlob(res.blob);
@@ -117,7 +117,7 @@ export function useCompareWorkflow() {
         setProgress({ active: false, percent: 0, stage: "" });
       }
     },
-    [addToast, deduplicateSet1, sets],
+    [addToast, skipDuplicates, sets],
   );
 
   const swapSets = useCallback(() => {
@@ -142,6 +142,7 @@ export function useCompareWorkflow() {
     if (!q) return pages;
     return pages.filter(
       (p) =>
+        (p.awbNo || "").toLowerCase().includes(q) ||
         (p.orderId || "").toLowerCase().includes(q) ||
         p.fileName.toLowerCase().includes(q),
     );
@@ -274,8 +275,8 @@ export function useCompareWorkflow() {
     sets,
     updateSetFiles,
     swapSets,
-    deduplicateSet1,
-    setDeduplicateSet1,
+    skipDuplicates,
+    setSkipDuplicates,
     progress,
     result,
     searchQuery,

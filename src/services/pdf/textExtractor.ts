@@ -5,7 +5,7 @@ import type {
   UploadedPdfFile,
 } from "@/types";
 import { yieldToMain } from "@/utils/format";
-import { extractOrderId } from "./matching";
+import { extractAwbNo, extractOrderId } from "./matching";
 import { ensurePdfWorker, pdfjsLib } from "./worker";
 
 async function extractSingleFileFingerprints(
@@ -30,6 +30,7 @@ async function extractSingleFileFingerprints(
         .join(" ");
 
       const orderId = rawText ? extractOrderId(rawText) : null;
+      const awbNo = rawText ? extractAwbNo(rawText) : null;
 
       pageResults.push({
         id: `${item.id}:${p - 1}`,
@@ -38,6 +39,7 @@ async function extractSingleFileFingerprints(
         pageIndex: p - 1,
         displayPageNumber: p,
         orderId,
+        awbNo,
       });
     }
   } finally {
